@@ -296,7 +296,6 @@ function renderAnalysis(){
     sec('Por supervisor',table(['Supervisor','Tiendas','Displays analizados','Bunches al entrar (de los que deben ir)','Bunches al salir (de los que deben ir)','Mejora','Completados en visita'],bySup.map(o=>el('tr',{},el('td',{text:o.label}),el('td',{text:String(o.stores)}),el('td',{text:String(o.n)}),bunCell(o,'bin','pin'),bunCell(o,'bout','pct'),el('td',{text:pts(o.gain)}),okc(o))))),
     sec('Por d\u00eda de la semana',table(heads,byDay.map(o=>trow(o)))),
     sec('D\u00eda de servicio',table(heads,byPlan.map(o=>trow(o)))),
-    sec('Datos por revisar',issueBox,'Toca una visita para abrirla y corregirla.'),
     sec('Comentarios ('+cms.length+')',cmBox));
 }
 function renderKpis(){const stores=vis();

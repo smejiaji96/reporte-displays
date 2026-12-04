@@ -132,6 +132,7 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .lb img{max-width:100%;max-height:100%;margin:auto;display:block;object-fit:contain;min-height:0}
 .lb .stage{min-height:0;display:grid}
 @media (prefers-reduced-motion:no-preference){.bar .fill{transition:width .3s}}
+[hidden]{display:none!important}
 </style>
 
 <div class="wrap">
@@ -143,7 +144,7 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
     <div class="kpis" id="kpis"></div>
   </header>
 
-  <div class="searchbar"><select id="ssel" aria-label="Elegir tienda"></select><input id="q" type="search" placeholder="Escribe: Florida, 7322, Tucson\u2026" aria-label="Filtrar tiendas escribiendo" autocomplete="off"><span class="hw">Condiciones de entorno (se combinan):</span><label class="hw"><input type="checkbox" data-c="h"> Hospital en su ZIP</label><label class="hw"><input type="checkbox" data-c="w"> Walmart a \u22641 mi</label><label class="hw"><input type="checkbox" data-c="s"> Sprouts a \u22641 mi</label></div>
+  <div class="searchbar"><select id="ssel" aria-label="Elegir tienda"></select><input id="q" type="search" placeholder="Escribe: Florida, 7322, Tucson…" aria-label="Filtrar tiendas escribiendo" autocomplete="off"><span class="hw">Condiciones de entorno (se combinan):</span><label class="hw"><input type="checkbox" data-c="h"> Hospital en su ZIP</label><label class="hw"><input type="checkbox" data-c="w"> Walmart a ≤1 mi</label><label class="hw"><input type="checkbox" data-c="s"> Sprouts a ≤1 mi</label></div>
   <div id="states"></div>
   <div class="layout">
     <nav class="list" id="list" aria-label="Tiendas"></nav>
@@ -169,7 +170,7 @@ let DATA=null, stores=[], sel=null, selVisit=null, reviews={}, db=null, userApi=
 const draft={};
 const openState={cal:false,bun:false,st:false};
 let fstate='all';
-let view='rev';
+let view='an';
 let fq='';const fc={h:false,w:false,s:false};
 const pend=s=>s.visits.filter(v=>!rev(v)).length;
 const has=(s,k)=>k==='h'?s.hosp>0:k==='w'?s.wm1>0:s.sp1>0;
@@ -220,7 +221,7 @@ function renderStates(){
   const pstate=st=>{const ss=stores.filter(s=>s.state===st);const a=[];ss.forEach(s=>s.visits.forEach(x=>{const r=rev(x);if(r&&r.bout!=null&&s.bunches)a.push(r.bout/s.bunches)}));return a.length?a.reduce((p,c)=>p+c,0)/a.length:-1};
   const mk=(label,ss,strong)=>el('tr',{},el('td',{},strong?el('b',{text:label}):label),...calc(ss).map(x=>el('td',{text:String(x)})));
   const tbl=el('div',{class:'tw'},el('table',{},el('thead',{},el('tr',{},...['Estado','Tiendas','Visitas hechas / esperadas','Revisadas','Completados en visita','Parcial','Incompleto','Salida vs. total'].map(h=>el('th',{text:h})))),el('tbody',{},...sts.slice().sort((a,b)=>pstate(b)-pstate(a)).map(st=>mk(st,stores.filter(s=>s.state===st))),mk('Total',stores,true))));
-  const vt=el('div',{class:'chips',role:'group','aria-label':'Vista'},...[['rev','Revisión de visitas'],['an','Análisis']].map(([k,l])=>el('button',{type:'button',class:'chip','aria-pressed':view===k?'true':'false',onclick:()=>{view=k;render()}},l)));
+  const vt=el('div',{class:'chips',role:'group','aria-label':'Vista'},...[['an','Análisis'],['rev','Revisión de visitas']].map(([k,l])=>el('button',{type:'button',class:'chip','aria-pressed':view===k?'true':'false',onclick:()=>{view=k;render()}},l)));
   box.replaceChildren(vt,chips,...(view==='rev'?[wrapD('st','Resumen por estado',tbl)]:[]));
 }
 function renderAnalysis(){
@@ -285,7 +286,7 @@ function renderAnalysis(){
   const cmBox=cms.length?el('div',{},...cms.map(x=>el('div',{class:'cm'},el('span',{class:'pill '+x.r.status,text:STATUS[x.r.status].label}),link(x),el('div',{text:x.r.comment,style:'margin-top:4px'})))):el('p',{class:'note',text:'Todav\u00eda no hay comentarios. Escribir el motivo en las visitas incompletas ayuda a decidir qu\u00e9 corregir.'});
 
   box.replaceChildren(
-    sec('Resumen'+(fstate==='all'?'':' \u00b7 '+fstate),k,'Punto de comparaci\u00f3n: los bunches que deben ir en cada display (Total Bunches per Store del Store Master, normalmente 8). Los promedios son bunches contados en las fotos y el % es bunches contados \u00f7 bunches que deben ir, promediado por visita (solo visitas con bunches ingresados). "Completados en visita" = visitas que el revisor marc\u00f3 como Completo. Mejora = puntos de llenado ganados entre entrar y salir.'),
+    sec('Resumen'+(fstate==='all'?'':' \u00b7 '+fstate),k),
     sec('Pendientes por revisar ('+R.filter(x=>!x.r).length+' visitas)',pendBox,'Estas visitas todav\u00eda no cuentan en los n\u00fameros de arriba. Toca una para abrirla.'),
     sec('Por estado',table(heads,byState.map(o=>trow(o)))),
     sec('Por entorno: condiciones cumplidas',table(heads,byHws.map(o=>trow(o))),'Las 3 condiciones son: hospital en el mismo ZIP, Walmart a 1 milla o menos y Sprouts a 1 milla o menos (distancia en l\u00ednea recta).'),
